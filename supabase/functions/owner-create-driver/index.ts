@@ -212,10 +212,12 @@ Deno.serve(async (req: Request) => {
         .limit(5000);
       if (matchError) throw matchError;
       const wantedPhoneKey = normalizePhoneKey(phone);
-      const matches = (roster ?? []).filter(
-        (row: { id: string; user_id: string | null; phone: string | null }) =>
-          normalizePhoneKey(row.phone) === wantedPhoneKey,
-      );
+      const matches = wantedPhoneKey
+        ? (roster ?? []).filter(
+            (row: { id: string; user_id: string | null; phone: string | null }) =>
+              normalizePhoneKey(row.phone) === wantedPhoneKey,
+          )
+        : [];
       if (matches.length > 1) {
         throw new Error("رقم الهاتف موجود في أكثر من سجل سائق؛ راجع السجلات أولاً");
       }
