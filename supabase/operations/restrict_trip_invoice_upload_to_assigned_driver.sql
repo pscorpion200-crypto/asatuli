@@ -1,3 +1,16 @@
+-- =============================================================================
+-- ARCHIVED SCRIPT -- DO NOT RUN. NOT A MIGRATION.
+-- Historical operations SQL can revert later production security changes.
+-- Keep for reference only; see supabase/operations/README.md.
+-- =============================================================================
+DO $asatuli_archive_guard$
+BEGIN
+  IF coalesce(current_setting('asatuli.allow_archive_run', true), '') <> 'yes' THEN
+    RAISE EXCEPTION 'ARCHIVED SCRIPT supabase/operations/restrict_trip_invoice_upload_to_assigned_driver.sql was NOT run. It may revert production security changes. See supabase/operations/README.md';
+  END IF;
+END
+$asatuli_archive_guard$;
+
 -- Driver invoice uploads are restricted to the authenticated driver, their own folder, and their assigned vehicle.
 -- Folder format: <company_id>/<auth.uid()>/<vehicle_id>/<trip_id>/<filename>.
 -- Fully qualify storage.objects.name to avoid column shadowing in the drivers EXISTS clause.
