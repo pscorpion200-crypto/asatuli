@@ -60,8 +60,8 @@ const removedMemberAccessMigration = readFileSync(
   "utf8",
 );
 const edgeConfig = readFileSync(resolve(root, "supabase/config.toml"), "utf8");
-const operationsReadme = readFileSync(
-  resolve(root, "supabase/operations/README.md"),
+const productionReadiness = readFileSync(
+  resolve(root, "docs/PRODUCTION_READINESS_AR.md"),
   "utf8",
 );
 const deployWorkflow = readFileSync(
@@ -1126,10 +1126,11 @@ assert.ok(
 );
 
 assert.ok(
-  operationsReadme.includes("## SECURITY DEFINER advisory review") &&
-    operationsReadme.includes("Do not blanket-revoke") &&
-    operationsReadme.includes("leaked-password protection"),
-  "Operations guidance must document the reviewed SECURITY DEFINER warnings and the Auth hardening follow-up",
+  productionReadiness.includes("## تحذيرات أمان تحتاج معالجة واختباراً") &&
+    productionReadiness.includes("SECURITY DEFINER") &&
+    productionReadiness.includes("لا تسحبها جماعياً") &&
+    productionReadiness.includes("حماية كلمات المرور المسرّبة"),
+  "Production readiness documentation must record the SECURITY DEFINER, privilege-review, and leaked-password findings",
 );
 
 assert.ok(policy.includes("CREATE POLICY trip_invoice_upload_assigned_driver"), "Assigned-driver upload policy is missing");
