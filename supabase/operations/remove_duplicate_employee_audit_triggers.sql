@@ -1,12 +1,16 @@
 -- =============================================================================
 -- ARCHIVED SCRIPT -- DO NOT RUN. NOT A MIGRATION.
--- Historical operations SQL can revert later production security changes.
--- Keep for reference only; see supabase/operations/README.md.
+-- This file is a historical copy kept for reference. Production already contains
+-- a LATER state of these objects (see supabase/snapshots/). Re-running it can
+-- REVERT security fixes (e.g. trips read/insert policies, EXECUTE grants).
+-- Run only deliberately, on a disposable database:
+--   SELECT set_config('asatuli.allow_archive_run', 'yes', false);
+-- and use psql -v ON_ERROR_STOP=1.
 -- =============================================================================
 DO $asatuli_archive_guard$
 BEGIN
   IF coalesce(current_setting('asatuli.allow_archive_run', true), '') <> 'yes' THEN
-    RAISE EXCEPTION 'ARCHIVED SCRIPT supabase/operations/remove_duplicate_employee_audit_triggers.sql was NOT run. It may revert production security changes. See supabase/operations/README.md';
+    RAISE EXCEPTION 'ARCHIVED SCRIPT supabase/operations/remove_duplicate_employee_audit_triggers.sql was NOT run: it can revert production security fixes. See supabase/operations/README.md';
   END IF;
 END
 $asatuli_archive_guard$;
