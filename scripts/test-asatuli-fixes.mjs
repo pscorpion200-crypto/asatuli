@@ -74,6 +74,7 @@ test("both Edge Functions use the shared validation helpers", () => {
   const trip = readFileSync(resolve(root, "supabase/functions/driver-save-trip-with-invoices/index.ts"), "utf8");
   assert.ok(owner.includes('from "../_shared/request-validation.mjs"'));
   assert.ok(owner.includes("normalizePhoneKey(row.phone) === wantedPhoneKey"));
+  assert.ok(owner.includes(": []"), "empty phone keys must not match empty stored values");
   assert.ok(!owner.includes('.eq("phone", phone)'));
   assert.ok(trip.includes('from "../_shared/request-validation.mjs"'));
   assert.ok(trip.includes("isReasonableTripDate(day)"));
