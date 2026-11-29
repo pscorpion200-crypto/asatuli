@@ -1,3 +1,16 @@
+-- =============================================================================
+-- ARCHIVED SCRIPT -- DO NOT RUN. NOT A MIGRATION.
+-- Historical operations SQL can revert later production security changes.
+-- Keep for reference only; see supabase/operations/README.md.
+-- =============================================================================
+DO $asatuli_archive_guard$
+BEGIN
+  IF coalesce(current_setting('asatuli.allow_archive_run', true), '') <> 'yes' THEN
+    RAISE EXCEPTION 'ARCHIVED SCRIPT supabase/operations/driver_portal_access_repair.sql was NOT run. It may revert production security changes. See supabase/operations/README.md';
+  END IF;
+END
+$asatuli_archive_guard$;
+
 -- Driver portal account linkage repair
 -- Safe additive RLS policy plus corrected employee approval flow.
 
