@@ -48,7 +48,10 @@ await test("every supabase/operations/*.sql is guarded and documented", () => {
   for (const f of sql) {
     const t = readFileSync(resolve(dir, f), "utf8");
     assert.match(t, /ARCHIVED SCRIPT -- DO NOT RUN/, f + " lacks the header");
-    assert.match(t, /\\$asatuli_archive_guard\\$[\\s\\S]*RAISE EXCEPTION[\\s\\S]*\\$asatuli_archive_guard\\$;/, f + " lacks the guard");
+    const guard = t.indexOf("$asatuli_archive_guard$");
+    const exception = t.indexOf("RAISE EXCEPTION", guard);
+    const endGuard = t.indexOf("$asatuli_archive_guard$;", exception);
+    assert.ok(guard >= 0 && exception > guard && endGuard > exception, f + " lacks the guard");
     assert.ok(t.indexOf("asatuli_archive_guard") < t.search(/CREATE (OR REPLACE )?(POLICY|FUNCTION|TRIGGER)|ALTER |DROP |GRANT |REVOKE /), f + ": guard must come before the first statement");
   }
   assert.ok(existsSync(resolve(dir, "README.md")));
@@ -85,5 +88,5 @@ await test("both Edge Functions actually use the shared validation", () => {
   assert.ok(!/\.eq\("phone", phone\)/.test(owner), "exact-string phone match must be gone");
 });
 
-console.log("\\n" + passed + " passed, " + failures.length + " failed");
+console.log("\n" + passed + " passed, " + failures.length + " failed");
 if (failures.length) process.exit(1);
