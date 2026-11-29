@@ -1,3 +1,16 @@
+-- =============================================================================
+-- ARCHIVED SCRIPT -- DO NOT RUN. NOT A MIGRATION.
+-- Historical operations SQL can revert later production security changes.
+-- Keep for reference only; see supabase/operations/README.md.
+-- =============================================================================
+DO $asatuli_archive_guard$
+BEGIN
+  IF coalesce(current_setting('asatuli.allow_archive_run', true), '') <> 'yes' THEN
+    RAISE EXCEPTION 'ARCHIVED SCRIPT supabase/operations/trip_invoice_cleanup_delete_policy.sql was NOT run. It may revert production security changes. See supabase/operations/README.md';
+  END IF;
+END
+$asatuli_archive_guard$;
+
 -- Allow authenticated members to clean up only their own trip invoice uploads.
 -- Folder format: <company_id>/<auth.uid()>/<trip_id>/<filename>
 
