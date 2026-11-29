@@ -1,5 +1,5 @@
 // Pure helpers shared by the Edge Functions. No Deno or network APIs here so they can be
-// unit-tested with plain Node (scripts/test-asatuli-fixes.mjs).
+// unit-tested with plain Node (scripts/test-asatuli-behavior.mjs).
 
 /** Oldest trip date the system accepts (business rule; change here only). */
 export const MIN_TRIP_DATE = "2020-01-01";
