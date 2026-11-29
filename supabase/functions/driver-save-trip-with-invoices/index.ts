@@ -1,9 +1,10 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
 import {
   detectInvoiceType,
   MAX_INVOICE_COUNT,
   MAX_INVOICE_SIZE,
 } from "../_shared/invoice-file-validation.mjs";
+import { isReasonableTripDate, MIN_TRIP_DATE } from "../_shared/request-validation.mjs";
 
 const MB = 1024 * 1024;
 const MAX_REQUEST_SIZE = MAX_INVOICE_COUNT * MAX_INVOICE_SIZE + 2 * MB;
@@ -157,6 +158,9 @@ Deno.serve(async (req: Request) => {
     if (notes.length > 2000) throw new HttpError(400, "الملاحظات أطول من الحد المسموح");
     if (!UUID_RE.test(companyId) || !UUID_RE.test(vehicleId) || !UUID_RE.test(submissionId) || !validDate(day)) {
       throw new HttpError(400, "معرّف الشركة أو المركبة أو التاريخ غير صحيح");
+    }
+    if (!isReasonableTripDate(day)) {
+      throw new HttpError(400, `تاريخ الرحلة يجب أن يكون بين ${MIN_TRIP_DATE} وغداً كحد أقصى`);
     }
 
     const fileEntries = form.getAll("files");

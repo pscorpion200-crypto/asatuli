@@ -1,4 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.2";
+import { normalizePhoneKey } from "../_shared/request-validation.mjs";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -201,13 +202,22 @@ Deno.serve(async (req: Request) => {
     if (memberError) throw memberError;
 
     if (phone) {
-      const { data: matches, error: matchError } = await admin
+      // Match on a normalised phone key so differently formatted versions of the same number
+      // cannot create duplicate driver rows. Stored phone values are never rewritten.
+      const { data: roster, error: matchError } = await admin
         .from("drivers")
-        .select("id, user_id")
+        .select("id, user_id, phone")
         .eq("company_id", company_id)
-        .eq("phone", phone)
-        .limit(2);
+        .not("phone", "is", null)
+        .limit(5000);
       if (matchError) throw matchError;
+      const wantedPhoneKey = normalizePhoneKey(phone);
+      const matches = wantedPhoneKey
+        ? (roster ?? []).filter(
+            (row: { id: string; user_id: string | null; phone: string | null }) =>
+              normalizePhoneKey(row.phone) === wantedPhoneKey,
+          )
+        : [];
       if (matches.length > 1) {
         throw new Error("رقم الهاتف موجود في أكثر من سجل سائق؛ راجع السجلات أولاً");
       }
