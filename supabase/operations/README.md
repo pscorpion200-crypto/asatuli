@@ -1,21 +1,18 @@
-# Supabase operational SQL files
+# supabase/operations — ARCHIVE (do not run)
 
-Files in this directory are historical operational scripts, not an automatic deployment sequence.
-Do not execute a script in production merely because it exists here.
+These 8 files are **historical copies** of SQL that was applied to production earlier. They are **not migrations** and are **not safe to re-run**:
 
-## Explicitly superseded / unsafe to run without a new review
+* `consolidate_fleet_rls_policies.sql` is older than the later trips/fuel/maintenance policy migrations; re-running it would put back broader trips read/insert policies.
+* `driver_portal_access_repair.sql` re-grants EXECUTE on `owner_approve_employee` to `authenticated` (production revoked it in `20261127185742`).
+* Some scripts have not been independently verified as byte-for-byte copies of the SQL applied to production. Review the live definition before relying on any one of them.
 
-- `consolidate_fleet_rls_policies.sql`: its trips read policy permits access by assigned vehicle without requiring the authenticated driver to match `trips.driver_id`. The live production policy is stricter and requires the linked driver identity (or an explicit module permission / owner path). Running this old script would weaken trip-row isolation.
-- `enforce_driver_trip_identity.sql`: this is an earlier policy patch. Compare it with the current migration history and live policies before considering any use.
-- Other files may describe changes that have since been applied or superseded. Verify current production catalog state, migration ledger, and the complete SQL diff before any execution.
+Each file starts with a guard that raises an exception unless the session explicitly sets `asatuli.allow_archive_run = 'yes'`. The guard is defence in depth: with plain `psql` and **no** `ON_ERROR_STOP`, statements outside a transaction could still continue after the error — use `-v ON_ERROR_STOP=1`, and never run these against production.
 
-## Safe operating procedure
+## Production source-of-truth status
 
-1. Prefer a new timestamped migration for future schema changes.
-2. Review it against the current production schema and all relevant RLS policies.
-3. Test on a disposable/development database first.
-4. Confirm the migration is additive and preserves tenant/driver isolation.
-5. Apply only through the approved release process with a backup and explicit production approval.
+The live Supabase migration ledger is available, but the repository currently does **not** contain a verified production schema snapshot or a complete set of migration source files. The previously referenced `supabase/snapshots/production_schema_snapshot.sql` and `supabase/snapshots/production_schema_audit.md` are not present in `main`.
+
+Do not treat this archive as a schema baseline, do not invent replacement migration files, and do not run archived scripts to reconstruct production. First take and verify a restorable database backup, then export the production schema and reconcile the migration source history in a disposable test environment.
 
 ## SECURITY DEFINER advisory review (2026-11-28)
 
